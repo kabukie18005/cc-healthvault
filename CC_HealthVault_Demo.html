@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CC HealthVault — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#04101C;--navy2:#071828;--navy3:#0A2035;
+  --blue:#1060F0;--teal:#00C4A7;--teal2:#00E8C8;
+  --gold:#F5A623;--red:#FF4D6D;--green:#22C55E;--purple:#8B5CF6;
+  --white:#fff;--g100:#D6E4F0;--g300:#8BADC8;--g500:#3D6080;--g700:#152333;
+  --sw:256px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--navy);color:var(--white);min-height:100vh;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--navy);}::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px;}
+
+/* ── LOGIN ─────────────────────────────── */
+#login{min-height:100vh;display:flex;background:var(--navy);position:relative;overflow:hidden;}
+.lg-left{flex:1;display:flex;flex-direction:column;justify-content:center;padding:64px;position:relative;z-index:2;}
+.lg-blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.1;z-index:0;}
+.lg-blob1{width:500px;height:500px;background:var(--teal);top:-150px;left:-150px;}
+.lg-blob2{width:350px;height:350px;background:var(--blue);bottom:0;left:250px;}
+.lg-logo{display:flex;align-items:center;gap:12px;margin-bottom:56px;position:relative;z-index:1;}
+.lg-mark{width:42px;height:42px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 0 20px rgba(0,196,167,0.3);}
+.lg-brand{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--white);}
+.lg-brand span{color:var(--teal);}
+.lg-hero{position:relative;z-index:1;}
+.lg-hero h1{font-family:'Syne',sans-serif;font-size:clamp(38px,5vw,62px);font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:20px;}
+.lg-hero h1 em{font-style:normal;color:var(--teal);}
+.lg-hero p{color:var(--g300);font-size:16px;line-height:1.75;max-width:380px;margin-bottom:40px;}
+.lg-stats{display:flex;gap:36px;}
+.lg-stat strong{display:block;font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--white);}
+.lg-stat span{font-size:11px;color:var(--g500);text-transform:uppercase;letter-spacing:1px;}
+.lg-right{width:480px;background:var(--navy2);border-left:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;padding:56px 48px;}
+.lf h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--white);margin-bottom:6px;}
+.lf>p{color:var(--g300);font-size:14px;margin-bottom:28px;}
+.role-tabs{display:flex;gap:8px;margin-bottom:24px;}
+.role-tab{flex:1;padding:10px;border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;cursor:pointer;font-size:12px;font-weight:600;color:var(--g300);text-align:center;transition:all .2s;background:transparent;}
+.role-tab.active{border-color:var(--teal);color:var(--teal);background:rgba(0,196,167,0.08);}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--g100);margin-bottom:7px;}
+.fg input,.fg select{width:100%;padding:11px 14px;border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;font-size:13px;font-family:'Instrument Sans',sans-serif;color:var(--white);background:rgba(255,255,255,0.05);transition:border-color .2s;}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--teal);background:rgba(0,196,167,0.05);}
+.fg select option{background:var(--navy2);color:var(--white);}
+.btn-login{width:100%;padding:13px;background:var(--teal);color:var(--navy);border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .25s;margin-top:6px;}
+.btn-login:hover{background:var(--teal2);transform:translateY(-1px);box-shadow:0 8px 28px rgba(0,196,167,0.3);}
+.demo-hint{margin-top:14px;padding:11px 14px;background:rgba(34,197,94,0.08);border-radius:8px;font-size:12px;color:#4ADE80;border:1px solid rgba(34,197,94,0.2);}
+
+/* ── APP ────────────────────────────────── */
+#app{display:none;min-height:100vh;}
+.layout{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sw);background:var(--navy2);border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;}
+.sb-brand{padding:22px 18px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:11px;}
+.sb-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 14px rgba(0,196,167,0.25);}
+.sb-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:var(--white);}
+.sb-name span{color:var(--teal);}
+.sb-user{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:11px;}
+.sb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--navy);flex-shrink:0;box-shadow:0 0 10px rgba(0,196,167,0.2);}
+.sb-uname{font-size:13px;color:var(--white);font-weight:600;}
+.sb-urole{font-size:11px;color:var(--g500);}
+.sb-nav{padding:14px 10px;flex:1;}
+.nav-sec{font-size:10px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:2px;padding:0 8px;margin:16px 0 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;color:var(--g300);font-size:13px;font-weight:500;transition:all .18s;margin-bottom:2px;}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:var(--white);}
+.nav-item.active{background:rgba(0,196,167,0.1);color:var(--teal);border:1px solid rgba(0,196,167,0.15);}
+.nav-item .ic{font-size:15px;width:20px;text-align:center;}
+.sb-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,0.06);}
+.cloud-pill{display:flex;align-items:center;gap:8px;padding:9px 12px;background:rgba(0,196,167,0.08);border:1px solid rgba(0,196,167,0.18);border-radius:9px;margin-bottom:8px;}
+.cloud-pill span{font-size:11px;color:var(--teal);font-weight:600;}
+.cloud-pill.b2{background:rgba(16,96,240,0.08);border-color:rgba(16,96,240,0.18);}
+.cloud-pill.b2 span{color:#60A5FA;}
+.cdot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:blink 2s infinite;flex-shrink:0;}
+.cdot.b{background:#60A5FA;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.btn-logout{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--g300);font-size:13px;font-weight:500;background:none;border:none;font-family:'Instrument Sans',sans-serif;width:100%;margin-top:8px;transition:all .18s;}
+.btn-logout:hover{background:rgba(255,77,109,0.08);color:var(--red);}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;}
+.topbar{background:var(--navy2);border-bottom:1px solid rgba(255,255,255,0.06);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.tb-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--white);}
+.tb-right{display:flex;align-items:center;gap:14px;}
+.tb-hosp{font-size:12px;color:var(--g300);padding:6px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:8px;}
+.tb-time{font-size:12px;color:var(--g500);font-weight:600;}
+
+/* PAGES */
+.page{display:none;padding:26px;animation:fi .3s ease;}
+.page.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* UPTIME BANNER */
+.ubanner{background:linear-gradient(135deg,var(--navy3),rgba(0,196,167,0.06));border:1px solid rgba(0,196,167,0.12);border-radius:16px;padding:18px 26px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;}
+.ub-l h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--white);margin-bottom:3px;}
+.ub-l p{font-size:12px;color:var(--g300);}
+.ub-ms{display:flex;gap:28px;}
+.ub-m strong{display:block;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.ub-m span{font-size:11px;color:var(--g500);}
+.ub-m.tl strong{color:var(--teal);}
+.ub-m.gd strong{color:var(--gold);}
+.ub-m.bl strong{color:#60A5FA;}
+
+/* STAT CARDS */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px;}
+.sc{background:var(--navy2);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.07);position:relative;overflow:hidden;transition:transform .2s,border-color .2s;}
+.sc:hover{transform:translateY(-3px);border-color:rgba(0,196,167,0.2);}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sc.tl::before{background:var(--teal);}
+.sc.bl::before{background:var(--blue);}
+.sc.gd::before{background:var(--gold);}
+.sc.gn::before{background:var(--green);}
+.sc-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;}
+.tl .sc-ico{background:rgba(0,196,167,0.1);}
+.bl .sc-ico{background:rgba(16,96,240,0.1);}
+.gd .sc-ico{background:rgba(245,166,35,0.1);}
+.gn .sc-ico{background:rgba(34,197,94,0.1);}
+.sc-val{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--white);line-height:1;margin-bottom:4px;}
+.sc-lbl{font-size:12px;color:var(--g300);}
+.sc-chg{font-size:11px;margin-top:7px;font-weight:600;}
+.sc-chg.up{color:var(--green);}
+.sc-chg.warn{color:var(--gold);}
+
+/* PANELS */
+.panel{background:var(--navy2);border-radius:14px;border:1px solid rgba(255,255,255,0.07);overflow:hidden;margin-bottom:20px;}
+.ph{padding:15px 20px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.pt{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--white);}
+.pa{font-size:12px;color:var(--teal);cursor:pointer;font-weight:600;padding:6px 12px;background:rgba(0,196,167,0.08);border-radius:7px;border:1px solid rgba(0,196,167,0.18);font-family:'Instrument Sans',sans-serif;transition:all .18s;}
+.pa:hover{background:rgba(0,196,167,0.15);}
+.pa.add{background:var(--teal);color:var(--navy);border-color:var(--teal);}
+.pa.add:hover{background:var(--teal2);}
+
+/* SEARCH */
+.sbar{display:flex;gap:9px;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.06);flex-wrap:wrap;}
+.sbar input,.sbar select{padding:9px 13px;border:1.5px solid rgba(255,255,255,0.08);border-radius:9px;font-size:13px;font-family:'Instrument Sans',sans-serif;color:var(--white);background:rgba(255,255,255,0.04);transition:border-color .2s;}
+.sbar input{flex:1;min-width:150px;}
+.sbar input:focus,.sbar select:focus{outline:none;border-color:var(--teal);}
+.sbar select option{background:var(--navy2);}
+.sbar input::placeholder{color:var(--g500);}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:1px;padding:10px 18px;text-align:left;background:rgba(255,255,255,0.02);border-bottom:1px solid rgba(255,255,255,0.06);}
+.tbl td{padding:13px 18px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--g300);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:rgba(255,255,255,0.02);cursor:pointer;}
+.pname{font-weight:600;color:var(--white);}
+.pid{font-size:11px;color:var(--g500);}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge.critical{background:rgba(255,77,109,0.12);color:#FF7B8A;border:1px solid rgba(255,77,109,0.2);}
+.badge.stable{background:rgba(34,197,94,0.1);color:#4ADE80;border:1px solid rgba(34,197,94,0.2);}
+.badge.review{background:rgba(245,166,35,0.1);color:#FBB040;border:1px solid rgba(245,166,35,0.2);}
+.badge.admitted{background:rgba(16,96,240,0.1);color:#60A5FA;border:1px solid rgba(16,96,240,0.2);}
+.badge.discharged{background:rgba(255,255,255,0.05);color:var(--g300);border:1px solid rgba(255,255,255,0.1);}
+.badge.pending{background:rgba(245,166,35,0.1);color:#FBB040;border:1px solid rgba(245,166,35,0.2);}
+.badge.completed{background:rgba(34,197,94,0.1);color:#4ADE80;border:1px solid rgba(34,197,94,0.2);}
+.badge.normal{background:rgba(34,197,94,0.1);color:#4ADE80;border:1px solid rgba(34,197,94,0.2);}
+.badge.abnormal{background:rgba(255,77,109,0.12);color:#FF7B8A;border:1px solid rgba(255,77,109,0.2);}
+.badge.processing{background:rgba(16,96,240,0.1);color:#60A5FA;border:1px solid rgba(16,96,240,0.2);}
+.badge.routine{background:rgba(16,96,240,0.1);color:#60A5FA;border:1px solid rgba(16,96,240,0.2);}
+.badge.followup{background:rgba(139,92,246,0.1);color:#A78BFA;border:1px solid rgba(139,92,246,0.2);}
+.badge.urgent{background:rgba(255,77,109,0.12);color:#FF7B8A;border:1px solid rgba(255,77,109,0.2);}
+.badge.procedure{background:rgba(0,196,167,0.1);color:var(--teal);border:1px solid rgba(0,196,167,0.2);}
+
+/* TABLE BUTTONS */
+.tbl-act{display:flex;gap:6px;flex-wrap:wrap;}
+.bsm{font-size:11px;font-weight:600;cursor:pointer;padding:5px 10px;border-radius:7px;font-family:'Instrument Sans',sans-serif;transition:all .15s;}
+.bv{color:var(--teal);background:rgba(0,196,167,0.08);border:1px solid rgba(0,196,167,0.18);}
+.bv:hover{background:rgba(0,196,167,0.15);}
+.bd{color:var(--red);background:rgba(255,77,109,0.08);border:1px solid rgba(255,77,109,0.18);}
+.bd:hover{background:rgba(255,77,109,0.15);}
+.be{color:var(--gold);background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.18);}
+.be:hover{background:rgba(245,166,35,0.15);}
+
+/* ACTIVITY */
+.act-item{display:flex;align-items:flex-start;gap:12px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.act-item:last-child{border-bottom:none;}
+.act-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.act-dot.teal{background:var(--teal);}
+.act-dot.blue{background:var(--blue);}
+.act-dot.gold{background:var(--gold);}
+.act-dot.green{background:var(--green);}
+.act-dot.red{background:var(--red);}
+.act-dot.purple{background:var(--purple);}
+.act-dot.pink{background:#EC4899;}
+.act-txt{font-size:13px;color:var(--g300);line-height:1.5;}
+.act-txt b{color:var(--white);}
+.act-time{font-size:11px;color:var(--g500);margin-top:2px;}
+
+/* LAYOUT GRIDS */
+.cg2{display:grid;grid-template-columns:1fr 320px;gap:20px;}
+.cg2b{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px;}
+
+/* CHART */
+.chart-wrap{padding:18px;}
+.chart-wrap canvas{max-height:240px;}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:16px;}
+.cal-hdr{font-size:10px;font-weight:700;color:var(--g500);text-align:center;padding:4px;text-transform:uppercase;letter-spacing:1px;}
+.cal-day{min-height:58px;border-radius:9px;border:1px solid rgba(255,255,255,0.05);padding:5px;background:rgba(255,255,255,0.02);cursor:pointer;transition:all .18s;}
+.cal-day:hover{border-color:rgba(0,196,167,0.3);background:rgba(0,196,167,0.05);}
+.cal-day.today{border-color:var(--teal);background:rgba(0,196,167,0.08);}
+.cal-day.has-appt{border-color:rgba(0,196,167,0.2);}
+.cal-day-num{font-size:10px;font-weight:700;color:var(--g300);margin-bottom:3px;}
+.cal-day.today .cal-day-num{color:var(--teal);}
+.appt-chip{font-size:8px;color:var(--white);border-radius:3px;padding:1px 4px;margin-bottom:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;}
+.appt-chip.urgent{background:var(--red);}
+.appt-chip.routine{background:var(--blue);}
+.appt-chip.followup{background:var(--purple);}
+.appt-chip.procedure{background:var(--teal);color:var(--navy);}
+
+/* APPT LIST */
+.appt-li{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer;transition:background .15s;}
+.appt-li:hover{background:rgba(255,255,255,0.02);}
+.appt-li:last-child{border-bottom:none;}
+.appt-time-lbl{font-size:12px;font-weight:700;color:var(--white);width:48px;flex-shrink:0;}
+.appt-bar{width:3px;height:34px;border-radius:2px;flex-shrink:0;}
+.appt-bar.urgent{background:var(--red);}
+.appt-bar.routine{background:var(--blue);}
+.appt-bar.followup{background:var(--purple);}
+.appt-bar.procedure{background:var(--teal);}
+.appt-info strong{font-size:13px;color:var(--white);display:block;}
+.appt-info span{font-size:11px;color:var(--g500);}
+
+/* INFRA */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px;}
+.ii{padding:14px;border-radius:11px;border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.02);}
+.ii-lbl{font-size:11px;color:var(--g500);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;font-weight:600;}
+.ii-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--white);}
+.ii-sub{font-size:11px;color:var(--g300);margin-top:3px;}
+.pbar{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;margin-top:9px;}
+.pfill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--teal),var(--blue));}
+
+/* OVERLAY / MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);}
+.overlay.open{display:flex;}
+.modal{background:var(--navy2);border:1px solid rgba(255,255,255,0.1);border-radius:18px;width:620px;max-height:88vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,0.5);}
+.modal.sm{width:510px;}
+.mh{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--navy2);z-index:5;}
+.mh h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--white);}
+.mclose{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.07);border:none;cursor:pointer;font-size:14px;color:var(--g300);display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.mclose:hover{background:rgba(255,77,109,0.15);color:var(--red);}
+.mb{padding:22px 24px;}
+
+/* PATIENT MODAL */
+.p-card{display:flex;gap:14px;align-items:center;padding:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:12px;margin-bottom:18px;}
+.p-av{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:var(--navy);flex-shrink:0;}
+.p-meta strong{font-size:16px;color:var(--white);display:block;}
+.p-meta span{font-size:12px;color:var(--g300);}
+.ig2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.ib{padding:11px;background:rgba(255,255,255,0.03);border-radius:9px;border:1px solid rgba(255,255,255,0.07);}
+.ib .lbl{font-size:10px;color:var(--g500);margin-bottom:3px;text-transform:uppercase;letter-spacing:.8px;font-weight:600;}
+.ib .val{font-size:13px;font-weight:600;color:var(--white);}
+.sec-lbl{font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:1px;margin:18px 0 8px;}
+.notes-area{width:100%;padding:11px 14px;border:1.5px solid rgba(255,255,255,0.1);border-radius:9px;font-size:13px;font-family:'Instrument Sans',sans-serif;color:var(--white);background:rgba(255,255,255,0.04);resize:vertical;min-height:80px;transition:border-color .2s;}
+.notes-area:focus{outline:none;border-color:var(--teal);}
+.note-item{padding:10px 12px;background:rgba(255,255,255,0.03);border-radius:9px;border:1px solid rgba(255,255,255,0.06);margin-bottom:7px;}
+.note-meta{font-size:11px;color:var(--g500);margin-bottom:4px;}
+.note-txt{font-size:13px;color:var(--g300);line-height:1.5;}
+.s-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
+.s-opt{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:all .15s;}
+.s-opt.stable{background:rgba(34,197,94,0.08);color:#4ADE80;border-color:rgba(34,197,94,0.2);}
+.s-opt.critical{background:rgba(255,77,109,0.08);color:#FF7B8A;border-color:rgba(255,77,109,0.2);}
+.s-opt.review{background:rgba(245,166,35,0.08);color:#FBB040;border-color:rgba(245,166,35,0.2);}
+.s-opt.admitted{background:rgba(16,96,240,0.08);color:#60A5FA;border-color:rgba(16,96,240,0.2);}
+.s-opt.discharged{background:rgba(255,255,255,0.05);color:var(--g300);border-color:rgba(255,255,255,0.12);}
+.s-opt.sel{box-shadow:0 0 0 3px rgba(0,196,167,0.2);border-color:var(--teal);}
+.rec-item{padding:11px 14px;border-radius:9px;border:1px solid rgba(255,255,255,0.07);margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;}
+.rec-l strong{font-size:13px;color:var(--white);display:block;}
+.rec-l span{font-size:12px;color:var(--g500);}
+.rec-r{font-size:11px;color:var(--teal);background:rgba(0,196,167,0.08);padding:3px 10px;border-radius:20px;font-weight:600;border:1px solid rgba(0,196,167,0.18);}
+.rx-item{padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.07);margin-bottom:8px;}
+.rx-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.rx-drug{font-size:14px;font-weight:700;color:var(--white);}
+.rx-dose{font-size:12px;color:var(--teal);font-weight:600;}
+.rx-info{font-size:12px;color:var(--g300);line-height:1.6;}
+.rx-by{font-size:11px;color:var(--g500);margin-top:4px;}
+.lab-item{padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.07);margin-bottom:8px;}
+.lab-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.lab-name{font-size:13px;font-weight:700;color:var(--white);}
+.lab-res{font-size:13px;font-weight:700;}
+.lab-res.normal{color:#4ADE80;}
+.lab-res.abnormal{color:#FF7B8A;}
+.lab-ref{font-size:11px;color:var(--g500);}
+.lab-by{font-size:11px;color:var(--g500);margin-top:3px;}
+.cloud-stamp{margin-top:18px;padding:12px 14px;background:rgba(0,196,167,0.06);border-radius:9px;border:1px solid rgba(0,196,167,0.15);display:flex;align-items:center;gap:10px;font-size:12px;color:var(--teal);}
+.btn-dis{padding:6px 14px;background:rgba(255,77,109,0.08);color:var(--red);border:1px solid rgba(255,77,109,0.2);border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .18s;}
+.btn-dis:hover{background:rgba(255,77,109,0.15);}
+
+/* FORM */
+.fm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fm-full{grid-column:1/-1;}
+.fm-g{display:flex;flex-direction:column;gap:6px;}
+.fm-g label{font-size:12px;font-weight:600;color:var(--g100);}
+.fm-g input,.fm-g select,.fm-g textarea{padding:10px 13px;border:1.5px solid rgba(255,255,255,0.1);border-radius:9px;font-size:13px;font-family:'Instrument Sans',sans-serif;color:var(--white);background:rgba(255,255,255,0.04);}
+.fm-g input:focus,.fm-g select:focus,.fm-g textarea:focus{outline:none;border-color:var(--teal);}
+.fm-g textarea{resize:vertical;min-height:70px;}
+.fm-g select option{background:var(--navy2);}
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+.btn-cancel{padding:9px 18px;background:rgba(255,255,255,0.05);color:var(--g300);border:1px solid rgba(255,255,255,0.08);border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Instrument Sans',sans-serif;}
+.btn-save{padding:9px 18px;background:var(--teal);color:var(--navy);border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:all .18s;}
+.btn-save:hover{background:var(--teal2);}
+
+/* EMPTY */
+.empty{padding:40px;text-align:center;color:var(--g500);}
+.empty .eico{font-size:32px;margin-bottom:10px;}
+.empty p{font-size:13px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--navy3);border:1px solid rgba(0,196,167,0.2);color:var(--white);padding:12px 20px;border-radius:12px;font-size:13px;font-weight:500;z-index:999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,0.4);}
+#toast.show{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lg-left">
+    <div class="lg-blob lg-blob1"></div><div class="lg-blob lg-blob2"></div>
+    <div class="lg-logo"><div class="lg-mark">🏥</div><div class="lg-brand">CC <span>HealthVault</span></div></div>
+    <div class="lg-hero">
+      <h1>Health Records That<br/><em>Never Go Down.</em><br/>Never Get Lost.</h1>
+      <p>Ghana's first cloud-native health records platform — built by Christabel to eliminate downtime and connect hospitals nationwide.</p>
+      <div class="lg-stats">
+        <div class="lg-stat"><strong>99.9%</strong><span>Uptime SLA</span></div>
+        <div class="lg-stat"><strong>0</strong><span>Data Loss</span></div>
+        <div class="lg-stat"><strong>AWS+GCP</strong><span>Dual Cloud</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="lg-right"><div class="lf">
+    <h2>Welcome back</h2>
+    <p>Sign in to access the CC HealthVault portal</p>
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="selRole(this,'Doctor','Dr. Kwame Asante','Doctor · General Medicine','DK')">👨‍⚕️ Doctor</div>
+      <div class="role-tab" onclick="selRole(this,'Nurse','Nurse Adwoa Frimpong','Nurse · Emergency','AF')">👩‍⚕️ Nurse</div>
+      <div class="role-tab" onclick="selRole(this,'Admin','Admin Esi Mensah','Hospital Admin','EM')">🏥 Admin</div>
+    </div>
+    <div class="fg"><label>Hospital</label>
+      <select id="hosp-sel">
+        <option>Korle Bu Teaching Hospital</option>
+        <option>Komfo Anokye Teaching Hospital (KATH)</option>
+        <option>37 Military Hospital, Accra</option>
+        <option>Ridge Hospital, Accra</option>
+      </select>
+    </div>
+    <div class="fg"><label>Staff ID</label><input type="text" value="DR-00891"/></div>
+    <div class="fg"><label>Password</label><input type="password" value="••••••••"/></div>
+    <button class="btn-login" onclick="doLogin()">Access CC HealthVault →</button>
+    <div class="demo-hint">✅ <strong>Demo:</strong> Click above to explore the full interactive platform</div>
+  </div></div>
+</div>
+
+<!-- APP -->
+<div id="app"><div class="layout">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="sb-mark">🏥</div><div class="sb-name">CC <span>HealthVault</span></div></div>
+    <div class="sb-user"><div class="sb-av" id="sb-av">DK</div><div><div class="sb-uname" id="sb-name">Dr. Kwame Asante</div><div class="sb-urole" id="sb-role">Doctor</div></div></div>
+    <nav class="sb-nav">
+      <div class="nav-sec">Main</div>
+      <div class="nav-item active" onclick="goPage('dashboard',this)"><span class="ic">📊</span> Dashboard</div>
+      <div class="nav-item" onclick="goPage('patients',this)"><span class="ic">👥</span> All Patients</div>
+      <div class="nav-item" onclick="goPage('prescriptions',this)"><span class="ic">💊</span> Prescriptions</div>
+      <div class="nav-item" onclick="goPage('labs',this)"><span class="ic">🔬</span> Lab Results</div>
+      <div class="nav-item" onclick="goPage('appointments',this)"><span class="ic">📅</span> Appointments</div>
+      <div class="nav-item" onclick="goPage('analytics',this)"><span class="ic">📈</span> Analytics</div>
+      <div class="nav-sec">Cloud</div>
+      <div class="nav-item" onclick="goPage('infra',this)"><span class="ic">☁️</span> Infrastructure</div>
+      <div class="nav-item" onclick="goPage('activity',this)"><span class="ic">⚡</span> Activity Log</div>
+    </nav>
+    <div class="sb-foot">
+      <div class="cloud-pill"><div class="cdot"></div><span>AWS us-east-1 · Online</span></div>
+      <div class="cloud-pill b2"><div class="cdot b"></div><span style="color:#60A5FA">GCP backup · Synced</span></div>
+      <button class="btn-logout" onclick="doLogout()">🚪 Sign Out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-title" id="tb-title">Good morning 👋</div>
+      <div class="tb-right">
+        <div class="tb-hosp" id="tb-hosp">🏥 Korle Bu</div>
+        <div class="tb-time" id="tb-time"></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="ubanner">
+        <div class="ub-l"><h3>☁️ CC HealthVault — All Systems Operational</h3><p>Zero downtime. Patient records accessible 24/7 across all facilities in the network.</p></div>
+        <div class="ub-ms">
+          <div class="ub-m tl"><strong>99.97%</strong><span>Uptime</span></div>
+          <div class="ub-m gd"><strong>1.2ms</strong><span>Response</span></div>
+          <div class="ub-m bl"><strong id="d-total">0</strong><span>Patients</span></div>
+        </div>
+      </div>
+      <div class="sgrid">
+        <div class="sc tl"><div class="sc-ico">👥</div><div class="sc-val" id="d-active">0</div><div class="sc-lbl">Active Patients</div><div class="sc-chg up">↑ cloud synced</div></div>
+        <div class="sc bl"><div class="sc-ico">💊</div><div class="sc-val" id="d-rx">0</div><div class="sc-lbl">Prescriptions</div><div class="sc-chg up">↑ auto-backed up</div></div>
+        <div class="sc gd"><div class="sc-ico">⚠️</div><div class="sc-val" id="d-crit">0</div><div class="sc-lbl">Critical Cases</div><div class="sc-chg warn">⚡ needs attention</div></div>
+        <div class="sc gn"><div class="sc-ico">📅</div><div class="sc-val" id="d-appts">0</div><div class="sc-lbl">Today's Appointments</div><div class="sc-chg up">↑ scheduled</div></div>
+      </div>
+      <div class="cg2">
+        <div>
+          <div class="panel">
+            <div class="ph"><span class="pt">Recent Patients</span><button class="pa" onclick="goPage('patients',document.querySelectorAll('.nav-item')[1])">View All →</button></div>
+            <table class="tbl"><thead><tr><th>Patient</th><th>Condition</th><th>Status</th><th></th></tr></thead><tbody id="dash-tbody"></tbody></table>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="ph"><span class="pt">Live Cloud Activity</span></div>
+            <div id="act-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="page" id="page-patients">
+      <div class="panel">
+        <div class="ph"><span class="pt">All Patients</span><button class="pa add" onclick="om('m-add-pat');popSel()">+ Add Patient</button></div>
+        <div class="sbar">
+          <input type="text" id="p-search" placeholder="🔍  Search by name, ID or condition…" oninput="renderPats()"/>
+          <select id="p-filter" onchange="renderPats()">
+            <option value="">All Statuses</option>
+            <option value="stable">Stable</option><option value="critical">Critical</option>
+            <option value="review">Under Review</option><option value="admitted">Admitted</option>
+            <option value="discharged">Discharged</option>
+          </select>
+        </div>
+        <table class="tbl"><thead><tr><th>Patient</th><th>Age/Sex</th><th>Condition</th><th>Ward</th><th>Status</th><th>Actions</th></tr></thead><tbody id="p-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PRESCRIPTIONS -->
+    <div class="page" id="page-prescriptions">
+      <div class="panel">
+        <div class="ph"><span class="pt">💊 Prescriptions</span><button class="pa add" onclick="om('m-rx');popSel()">+ New Prescription</button></div>
+        <div class="sbar"><input type="text" id="rx-search" placeholder="🔍  Search prescriptions…" oninput="renderRx()"/></div>
+        <table class="tbl"><thead><tr><th>Patient</th><th>Drug</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>By</th><th>Date</th><th></th></tr></thead><tbody id="rx-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- LABS -->
+    <div class="page" id="page-labs">
+      <div class="panel">
+        <div class="ph"><span class="pt">🔬 Lab Results</span><button class="pa add" onclick="om('m-lab');popSel()">+ Add Result</button></div>
+        <div class="sbar">
+          <input type="text" id="lab-search" placeholder="🔍  Search lab results…" oninput="renderLabs()"/>
+          <select id="lab-filter" onchange="renderLabs()">
+            <option value="">All Results</option>
+            <option value="normal">Normal</option><option value="abnormal">Abnormal</option><option value="processing">Processing</option>
+          </select>
+        </div>
+        <table class="tbl"><thead><tr><th>Patient</th><th>Test</th><th>Result</th><th>Reference</th><th>Status</th><th>By</th><th>Date</th><th></th></tr></thead><tbody id="lab-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="page" id="page-appointments">
+      <div class="cg2b">
+        <div class="panel" style="margin-bottom:0">
+          <div class="ph"><span class="pt">📅 Monthly Schedule</span><button class="pa add" onclick="om('m-appt');popSel()">+ New Appointment</button></div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div class="panel" style="margin-bottom:0">
+          <div class="ph"><span class="pt">Today's Appointments</span></div>
+          <div id="today-appts"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <div class="ph"><span class="pt">All Appointments</span></div>
+        <div class="sbar"><input type="text" id="appt-search" placeholder="🔍  Search appointments…" oninput="renderAppts()"/></div>
+        <table class="tbl"><thead><tr><th>Patient</th><th>Date & Time</th><th>Type</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead><tbody id="appt-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="page" id="page-analytics">
+      <div class="cg2b">
+        <div class="panel" style="margin-bottom:0"><div class="ph"><span class="pt">Patient Status Breakdown</span></div><div class="chart-wrap"><canvas id="chart-status"></canvas></div></div>
+        <div class="panel" style="margin-bottom:0"><div class="ph"><span class="pt">Lab Results Overview</span></div><div class="chart-wrap"><canvas id="chart-labs"></canvas></div></div>
+      </div>
+      <div class="cg2b" style="margin-top:18px">
+        <div class="panel" style="margin-bottom:0"><div class="ph"><span class="pt">Appointments by Type</span></div><div class="chart-wrap"><canvas id="chart-appts"></canvas></div></div>
+        <div class="panel" style="margin-bottom:0"><div class="ph"><span class="pt">Top Conditions</span></div><div class="chart-wrap"><canvas id="chart-conds"></canvas></div></div>
+      </div>
+    </div>
+
+    <!-- INFRA -->
+    <div class="page" id="page-infra">
+      <div class="panel">
+        <div class="ph"><span class="pt">☁️ Cloud Infrastructure — CC HealthVault Architecture</span></div>
+        <div class="igrid">
+          <div class="ii"><div class="ii-lbl">Storage (AWS S3) — IaaS</div><div class="ii-val">4.7 TB</div><div class="ii-sub">of 10 TB allocated</div><div class="pbar"><div class="pfill" style="width:47%"></div></div></div>
+          <div class="ii"><div class="ii-lbl">Database (AWS RDS) — PaaS</div><div class="ii-val">Online</div><div class="ii-sub">PostgreSQL · Multi-AZ</div><div class="pbar"><div class="pfill" style="width:31%;background:linear-gradient(90deg,var(--teal),var(--green))"></div></div></div>
+          <div class="ii"><div class="ii-lbl">Active Users — SaaS Layer</div><div class="ii-val">312</div><div class="ii-sub">Doctors, nurses, admins</div><div class="pbar"><div class="pfill" style="width:62%;background:linear-gradient(90deg,var(--blue),#60A5FA)"></div></div></div>
+          <div class="ii"><div class="ii-lbl">GCP Backup Sync</div><div class="ii-val">100%</div><div class="ii-sub">Last sync: just now</div><div class="pbar"><div class="pfill" style="width:100%;background:var(--green)"></div></div></div>
+          <div class="ii"><div class="ii-lbl">Virtualisation (EC2)</div><div class="ii-val">3 / 5 Active</div><div class="ii-sub">Auto-scaling · t3.large</div><div class="pbar"><div class="pfill" style="width:60%;background:linear-gradient(90deg,var(--gold),var(--teal))"></div></div></div>
+          <div class="ii"><div class="ii-lbl">Disaster Recovery</div><div class="ii-val" style="color:var(--green)">Ready</div><div class="ii-sub">RPO: 15 min · RTO: 5 min</div><div class="pbar"><div class="pfill" style="width:100%;background:var(--green)"></div></div></div>
+        </div>
+        <div style="padding:0 18px 18px">
+          <div style="background:rgba(0,196,167,0.05);border-radius:12px;padding:18px;border:1px solid rgba(0,196,167,0.12);">
+            <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--white);margin-bottom:10px;">🏗️ Why This Architecture Solves Ghana's Health Records Problem</div>
+            <div style="font-size:13px;color:var(--g300);line-height:1.85;">
+              <b style="color:var(--white)">IaaS (AWS EC2/S3):</b> Virtual machines replace fragile physical servers — no single point of failure.<br/>
+              <b style="color:var(--white)">PaaS (AWS RDS):</b> Managed database with automatic failover — records never go offline.<br/>
+              <b style="color:var(--white)">SaaS (CC HealthVault):</b> Doctors access records from any browser — no software installation needed.<br/>
+              <b style="color:var(--white)">Multi-AZ + GCP:</b> Data replicated across 3 zones — one region fails, system stays up.<br/>
+              <b style="color:var(--white)">Paradigm Shift:</b> From owning fragile hardware → consuming reliable cloud as a utility.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="page" id="page-activity">
+      <div class="panel">
+        <div class="ph"><span class="pt">⚡ Full Activity Log</span><button class="pa" onclick="clearAct()">Clear Log</button></div>
+        <div id="full-act"></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- PATIENT MODAL -->
+<div class="overlay" id="m-patient"><div class="modal"><div class="mh"><h3>Patient Health Record</h3><button class="mclose" onclick="cm('m-patient')">✕</button></div><div class="mb" id="m-patient-body"></div></div></div>
+
+<!-- ADD PATIENT -->
+<div class="overlay" id="m-add-pat"><div class="modal sm"><div class="mh"><h3>Register New Patient</h3><button class="mclose" onclick="cm('m-add-pat')">✕</button></div>
+<div class="mb"><div class="fm-grid">
+  <div class="fm-g fm-full"><label>Full Name *</label><input id="np-name" placeholder="e.g. Akosua Boateng"/></div>
+  <div class="fm-g"><label>Age *</label><input id="np-age" type="number" placeholder="34" min="0" max="120"/></div>
+  <div class="fm-g"><label>Sex</label><select id="np-sex"><option value="F">Female</option><option value="M">Male</option></select></div>
+  <div class="fm-g fm-full"><label>Primary Condition *</label><input id="np-cond" placeholder="e.g. Malaria, Hypertension…"/></div>
+  <div class="fm-g"><label>Ward</label><input id="np-ward" placeholder="e.g. Emergency"/></div>
+  <div class="fm-g"><label>Blood Type</label><select id="np-blood"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+  <div class="fm-g"><label>Status</label><select id="np-status"><option value="admitted">Admitted</option><option value="stable">Stable</option><option value="critical">Critical</option><option value="review">Under Review</option></select></div>
+  <div class="fm-g"><label>Insurance</label><select id="np-ins"><option>NHIS — Active</option><option>NHIS — Inactive</option><option>Private Insurance</option><option>Self-Pay</option></select></div>
+  <div class="fm-g fm-full"><label>Admission Notes</label><textarea id="np-notes" placeholder="Initial observations, symptoms…"></textarea></div>
+</div><div class="btn-row"><button class="btn-cancel" onclick="cm('m-add-pat')">Cancel</button><button class="btn-save" onclick="savePat()">☁ Save to Cloud</button></div></div>
+</div></div>
+
+<!-- PRESCRIPTION -->
+<div class="overlay" id="m-rx"><div class="modal sm"><div class="mh"><h3>Write Prescription</h3><button class="mclose" onclick="cm('m-rx')">✕</button></div>
+<div class="mb"><div class="fm-grid">
+  <div class="fm-g fm-full"><label>Patient *</label><select id="rx-pat"></select></div>
+  <div class="fm-g fm-full"><label>Drug Name *</label><input id="rx-drug" placeholder="e.g. Amoxicillin"/></div>
+  <div class="fm-g"><label>Dosage *</label><input id="rx-dose" placeholder="e.g. 500mg"/></div>
+  <div class="fm-g"><label>Frequency</label><select id="rx-freq"><option>Once daily</option><option>Twice daily</option><option>Three times daily</option><option>Every 8 hours</option><option>As needed</option></select></div>
+  <div class="fm-g"><label>Duration</label><input id="rx-dur" placeholder="e.g. 7 days"/></div>
+  <div class="fm-g"><label>Route</label><select id="rx-route"><option>Oral</option><option>IV</option><option>IM</option><option>Topical</option><option>Inhaled</option></select></div>
+  <div class="fm-g fm-full"><label>Instructions</label><textarea id="rx-notes" placeholder="Special instructions for patient…"></textarea></div>
+</div><div class="btn-row"><button class="btn-cancel" onclick="cm('m-rx')">Cancel</button><button class="btn-save" onclick="saveRx()">💊 Save Prescription</button></div></div>
+</div></div>
+
+<!-- LAB -->
+<div class="overlay" id="m-lab"><div class="modal sm"><div class="mh"><h3>Add Lab Result</h3><button class="mclose" onclick="cm('m-lab')">✕</button></div>
+<div class="mb"><div class="fm-grid">
+  <div class="fm-g fm-full"><label>Patient *</label><select id="lab-pat"></select></div>
+  <div class="fm-g fm-full"><label>Test Name *</label><input id="lab-test" placeholder="e.g. Full Blood Count, Malaria RDT…"/></div>
+  <div class="fm-g"><label>Result *</label><input id="lab-result" placeholder="e.g. Positive, 7.2 g/dL…"/></div>
+  <div class="fm-g"><label>Reference Range</label><input id="lab-ref" placeholder="e.g. 12–16 g/dL"/></div>
+  <div class="fm-g"><label>Status</label><select id="lab-status"><option value="normal">Normal</option><option value="abnormal">Abnormal</option><option value="processing">Processing</option></select></div>
+  <div class="fm-g"><label>Performed By</label><input id="lab-by" placeholder="e.g. Lab Tech. Kofi"/></div>
+  <div class="fm-g fm-full"><label>Notes</label><textarea id="lab-notes" placeholder="Additional observations…"></textarea></div>
+</div><div class="btn-row"><button class="btn-cancel" onclick="cm('m-lab')">Cancel</button><button class="btn-save" onclick="saveLab()">🔬 Save Result</button></div></div>
+</div></div>
+
+<!-- APPOINTMENT -->
+<div class="overlay" id="m-appt"><div class="modal sm"><div class="mh"><h3>Schedule Appointment</h3><button class="mclose" onclick="cm('m-appt')">✕</button></div>
+<div class="mb"><div class="fm-grid">
+  <div class="fm-g fm-full"><label>Patient *</label><select id="appt-pat"></select></div>
+  <div class="fm-g"><label>Date *</label><input id="appt-date" type="date"/></div>
+  <div class="fm-g"><label>Time *</label><input id="appt-time" type="time"/></div>
+  <div class="fm-g fm-full"><label>Type</label><select id="appt-type"><option value="routine">Routine Check-up</option><option value="followup">Follow-up</option><option value="urgent">Urgent</option><option value="procedure">Procedure</option></select></div>
+  <div class="fm-g fm-full"><label>Assigned Doctor</label><input id="appt-doc" placeholder="e.g. Dr. Kwame Asante"/></div>
+  <div class="fm-g fm-full"><label>Notes</label><textarea id="appt-notes" placeholder="Reason for visit…"></textarea></div>
+</div><div class="btn-row"><button class="btn-cancel" onclick="cm('m-appt')">Cancel</button><button class="btn-save" onclick="saveAppt()">📅 Save Appointment</button></div></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+let CU={name:'Dr. Kwame Asante',role:'Doctor · General Medicine',init:'DK'};
+let HOSP='Korle Bu Teaching Hospital';
+let CH={};
+const TODAY=new Date().toISOString().split('T')[0];
+
+let patients=[
+  {id:'GH-2847',name:'Abena Mensah',sex:'F',age:42,condition:'Hypertension, Type 2 Diabetes',ward:'Cardiology B',status:'stable',blood:'A+',insurance:'NHIS — Active',notes:[{by:'Dr. Asante',time:'26 Mar 2026, 08:15',txt:'Patient reports stable BP readings. Continue current medication.'}],records:[{type:'Lab Result',detail:'HbA1c — 7.2%',date:'Jan 2026'},{type:'Prescription',detail:'Metformin 500mg',date:'Feb 2026'}]},
+  {id:'GH-2846',name:'Kofi Boateng',sex:'M',age:58,condition:'Post-op Recovery (Appendectomy)',ward:'Surgical Ward',status:'review',blood:'O+',insurance:'Private Insurance',notes:[{by:'Dr. Asante',time:'26 Mar 2026, 09:00',txt:'Post-op day 2. Wound site clean. Pain managed.'}],records:[{type:'Surgery Report',detail:'Laparoscopic appendectomy',date:'24 Mar 2026'}]},
+  {id:'GH-2845',name:'Ama Osei-Bonsu',sex:'F',age:31,condition:'Severe Malaria — P. falciparum',ward:'Emergency',status:'critical',blood:'B+',insurance:'NHIS — Active',notes:[{by:'Dr. Asante',time:'26 Mar 2026, 07:30',txt:'IV artesunate commenced. Monitor every 4 hours.'}],records:[{type:'Rapid Test',detail:'P. falciparum — Positive',date:'26 Mar 2026'}]},
+  {id:'GH-2844',name:'Yaw Darko',sex:'M',age:27,condition:'Left Tibial Fracture',ward:'Orthopaedics',status:'admitted',blood:'O-',insurance:'NHIS — Active',notes:[{by:'Dr. Asante',time:'25 Mar 2026, 16:45',txt:'Cast applied. Physiotherapy referral made.'}],records:[{type:'X-Ray',detail:'Left tibia — closed fracture',date:'25 Mar 2026'}]},
+  {id:'GH-2843',name:'Efua Asante',sex:'F',age:19,condition:'Iron Deficiency Anaemia',ward:'General Ward',status:'discharged',blood:'AB+',insurance:'NHIS — Active',notes:[{by:'Dr. Asante',time:'24 Mar 2026, 11:00',txt:'Hb improved. Discharged with oral iron.'}],records:[{type:'Lab Result',detail:'Hb 10.2g/dL — improved',date:'24 Mar 2026'}]},
+];
+let prescriptions=[
+  {id:'RX-001',pid:'GH-2847',drug:'Metformin',dose:'500mg',freq:'Twice daily',dur:'90 days',route:'Oral',notes:'Take with food.',by:'Dr. Asante',date:'26 Mar 2026'},
+  {id:'RX-002',pid:'GH-2847',drug:'Amlodipine',dose:'5mg',freq:'Once daily',dur:'90 days',route:'Oral',notes:'Take in the morning.',by:'Dr. Asante',date:'26 Mar 2026'},
+  {id:'RX-003',pid:'GH-2845',drug:'Artesunate IV',dose:'2.4mg/kg',freq:'Every 12 hours',dur:'3 days',route:'IV',notes:'Monitor for reactions.',by:'Dr. Asante',date:'26 Mar 2026'},
+  {id:'RX-004',pid:'GH-2846',drug:'Paracetamol',dose:'1000mg',freq:'Every 8 hours',dur:'5 days',route:'Oral',notes:'Max 4g/day.',by:'Dr. Asante',date:'25 Mar 2026'},
+];
+let labResults=[
+  {id:'LAB-001',pid:'GH-2847',test:'HbA1c',result:'7.2%',ref:'4.0–5.6%',status:'abnormal',by:'Lab Tech. Mensah',date:'26 Mar 2026',notes:'Elevated — monitoring required'},
+  {id:'LAB-002',pid:'GH-2845',test:'Malaria RDT',result:'Positive',ref:'Negative',status:'abnormal',by:'Lab Tech. Boateng',date:'26 Mar 2026',notes:'P. falciparum confirmed'},
+  {id:'LAB-003',pid:'GH-2845',test:'Blood Film',result:'High parasitaemia',ref:'None',status:'abnormal',by:'Lab Tech. Boateng',date:'26 Mar 2026',notes:'Thick/thin film positive'},
+  {id:'LAB-004',pid:'GH-2843',test:'Haemoglobin',result:'10.2 g/dL',ref:'12–16 g/dL',status:'abnormal',by:'Lab Tech. Mensah',date:'24 Mar 2026',notes:'Improving from 8.1'},
+  {id:'LAB-005',pid:'GH-2846',test:'Post-op CBC',result:'WBC 8.2, Hb 13.4',ref:'Normal range',status:'normal',by:'Lab Tech. Boateng',date:'25 Mar 2026',notes:'No infection signs'},
+];
+let appointments=[
+  {id:'APT-001',pid:'GH-2847',date:TODAY,time:'09:00',type:'followup',doctor:'Dr. Kwame Asante',status:'pending',notes:'Diabetes review'},
+  {id:'APT-002',pid:'GH-2845',date:TODAY,time:'11:30',type:'urgent',doctor:'Dr. Kwame Asante',status:'pending',notes:'Critical malaria follow-up'},
+  {id:'APT-003',pid:'GH-2846',date:TODAY,time:'14:00',type:'procedure',doctor:'Dr. Kwame Asante',status:'pending',notes:'Wound dressing'},
+  {id:'APT-004',pid:'GH-2844',date:addD(1),time:'10:00',type:'routine',doctor:'Dr. Kwame Asante',status:'pending',notes:'Fracture check'},
+];
+let actLog=[
+  {dot:'teal',txt:'Record for <b>Abena Mensah</b> updated — synced to AWS',time:'2 min ago'},
+  {dot:'blue',txt:'Lab results uploaded — <b>Ama Osei-Bonsu</b>',time:'8 min ago · Encrypted'},
+  {dot:'green',txt:'Automatic backup completed — all records safe',time:'15 min ago · 3 regions'},
+  {dot:'purple',txt:'Prescription saved — <b>Abena Mensah</b>',time:'30 min ago · Cloud synced'},
+  {dot:'gold',txt:'Appointment scheduled — <b>Ama Osei-Bonsu</b>',time:'1 hr ago · Confirmed'},
+];
+
+function addD(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().split('T')[0];}
+function selRole(el,r,name,role,init){document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');CU={name,role,init};}
+
+function doLogin(){
+  HOSP=document.getElementById('hosp-sel').value;
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('sb-av').textContent=CU.init;
+  document.getElementById('sb-name').textContent=CU.name;
+  document.getElementById('sb-role').textContent=CU.role;
+  document.getElementById('tb-title').textContent=`Good morning, ${CU.name} 👋`;
+  document.getElementById('tb-hosp').textContent='🏥 '+HOSP.split(' ').slice(0,2).join(' ');
+  document.getElementById('appt-date').value=TODAY;
+  document.getElementById('appt-time').value='09:00';
+  document.getElementById('appt-doc').value=CU.name;
+  updateTime();setInterval(updateTime,1000);
+  renderAll();
+}
+function doLogout(){document.getElementById('app').style.display='none';document.getElementById('login').style.display='flex';Object.values(CH).forEach(c=>{try{c.destroy();}catch(e){}});CH={};}
+function updateTime(){document.getElementById('tb-time').textContent=new Date().toLocaleTimeString('en-GH',{hour:'2-digit',minute:'2-digit'});}
+
+function goPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(el)el.classList.add('active');
+  if(name==='patients')renderPats();
+  if(name==='prescriptions')renderRx();
+  if(name==='labs')renderLabs();
+  if(name==='appointments'){renderAppts();renderCal();renderTodayAppts();}
+  if(name==='analytics')setTimeout(renderCharts,60);
+  if(name==='activity')renderFullAct();
+}
+
+function renderAll(){updateStats();renderDash();renderAct();popSel();}
+function updateStats(){
+  const active=patients.filter(p=>p.status!=='discharged').length;
+  const crit=patients.filter(p=>p.status==='critical').length;
+  const ta=appointments.filter(a=>a.date===TODAY).length;
+  document.getElementById('d-total').textContent=patients.length;
+  document.getElementById('d-active').textContent=active;
+  document.getElementById('d-rx').textContent=prescriptions.length;
+  document.getElementById('d-crit').textContent=crit;
+  document.getElementById('d-appts').textContent=ta;
+}
+function renderDash(){
+  document.getElementById('dash-tbody').innerHTML=[...patients].reverse().slice(0,5).map(p=>`
+    <tr onclick="openPat('${p.id}')">
+      <td><div class="pname">${p.name}</div><div class="pid">${p.id}</div></td>
+      <td>${p.condition.split(',')[0]}</td><td>${bh(p.status)}</td>
+      <td><button class="bsm bv" onclick="event.stopPropagation();openPat('${p.id}')">View</button></td>
+    </tr>`).join('');
+}
+function renderAct(){document.getElementById('act-list').innerHTML=actLog.slice(0,6).map(a=>`<div class="act-item"><div class="act-dot ${a.dot}"></div><div><div class="act-txt">${a.txt}</div><div class="act-time">${a.time}</div></div></div>`).join('');}
+function renderFullAct(){document.getElementById('full-act').innerHTML=actLog.length?actLog.map(a=>`<div class="act-item"><div class="act-dot ${a.dot}"></div><div><div class="act-txt">${a.txt}</div><div class="act-time">${a.time}</div></div></div>`).join(''):'<div class="empty"><div class="eico">📭</div><p>No activity yet.</p></div>';}
+function clearAct(){actLog=[];renderFullAct();toast('Log cleared');}
+function popSel(){const opts=patients.map(p=>`<option value="${p.id}">${p.name} (${p.id})</option>`).join('');['rx-pat','lab-pat','appt-pat'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});}
+
+function renderPats(){
+  const q=document.getElementById('p-search').value.toLowerCase();
+  const sf=document.getElementById('p-filter').value;
+  const f=patients.filter(p=>(!q||p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)||p.condition.toLowerCase().includes(q))&&(!sf||p.status===sf));
+  document.getElementById('p-tbody').innerHTML=f.length?f.map(p=>`
+    <tr onclick="openPat('${p.id}')">
+      <td><div class="pname">${p.name}</div><div class="pid">${p.id}</div></td>
+      <td>${p.age}/${p.sex}</td><td>${p.condition}</td><td>${p.ward||'—'}</td><td>${bh(p.status)}</td>
+      <td><div class="tbl-act">
+        <button class="bsm bv" onclick="event.stopPropagation();openPat('${p.id}')">View</button>
+        <button class="bsm bd" onclick="event.stopPropagation();delPat('${p.id}')">Delete</button>
+      </div></td>
+    </tr>`).join(''):'<tr><td colspan="6"><div class="empty"><div class="eico">🔍</div><p>No patients found.</p></div></td></tr>';
+}
+function savePat(){
+  const name=document.getElementById('np-name').value.trim();
+  const age=document.getElementById('np-age').value;
+  const cond=document.getElementById('np-cond').value.trim();
+  if(!name||!age||!cond){toast('Fill in name, age & condition');return;}
+  const id='GH-'+(2848+patients.length);
+  const p={id,name,age:+age,sex:document.getElementById('np-sex').value,condition:cond,ward:document.getElementById('np-ward').value||'General Ward',status:document.getElementById('np-status').value,blood:document.getElementById('np-blood').value,insurance:document.getElementById('np-ins').value,notes:[],records:[]};
+  const n=document.getElementById('np-notes').value.trim();
+  if(n)p.notes.push({by:CU.name,time:now(),txt:n});
+  patients.push(p);addAct('teal',`New patient — <b>${name}</b> (${id})`,'Just now · Cloud synced');
+  cm('m-add-pat');['np-name','np-age','np-cond','np-ward','np-notes'].forEach(i=>document.getElementById(i).value='');
+  renderAll();renderPats();toast(`${name} registered ☁`);
+}
+function delPat(id){const p=patients.find(x=>x.id===id);if(!p||!confirm(`Delete ${p.name}?`))return;patients=patients.filter(x=>x.id!==id);addAct('red',`Record deleted — <b>${p.name}</b>`,'Just now');renderAll();renderPats();toast('Deleted');}
+
+function openPat(id){
+  const p=patients.find(x=>x.id===id);if(!p)return;
+  const ini=p.name.split(' ').map(n=>n[0]).join('');
+  const rx=prescriptions.filter(r=>r.pid===id);
+  const labs=labResults.filter(l=>l.pid===id);
+  const opts=['stable','critical','review','admitted','discharged'];
+  const lbl={stable:'Stable',critical:'Critical',review:'Under Review',admitted:'Admitted',discharged:'Discharged'};
+  document.getElementById('m-patient-body').innerHTML=`
+    <div class="p-card"><div class="p-av">${ini}</div><div class="p-meta"><strong>${p.name}</strong><span>${p.sex==='F'?'Female':'Male'} · Age ${p.age} · ${p.id} · ${bh(p.status)}</span></div></div>
+    <div class="ig2">
+      <div class="ib"><div class="lbl">Condition</div><div class="val">${p.condition}</div></div>
+      <div class="ib"><div class="lbl">Ward</div><div class="val">${p.ward||'—'}</div></div>
+      <div class="ib"><div class="lbl">Blood Type</div><div class="val">${p.blood}</div></div>
+      <div class="ib"><div class="lbl">Insurance</div><div class="val">${p.insurance}</div></div>
+    </div>
+    <div class="sec-lbl">Update Status</div>
+    <div class="s-row">${opts.map(s=>`<div class="s-opt ${s} ${p.status===s?'sel':''}" onclick="updStat('${id}','${s}',this)">${lbl[s]}</div>`).join('')}</div>
+    ${p.status!=='discharged'?`<button class="btn-dis" onclick="discharge('${id}')">🏠 Discharge Patient</button>`:'<span style="font-size:12px;color:var(--g500)">Patient has been discharged.</span>'}
+    <div class="sec-lbl">Doctor's Notes</div>
+    <div id="nl-${id}">${p.notes.map(n=>`<div class="note-item"><div class="note-meta">📝 ${n.by} — ${n.time}</div><div class="note-txt">${n.txt}</div></div>`).join('')}</div>
+    <textarea class="notes-area" id="ni-${id}" placeholder="Write a clinical note…" style="margin-top:10px;"></textarea>
+    <div style="text-align:right;margin-top:8px;"><button class="btn-save" onclick="addNote('${id}')">+ Add Note</button></div>
+    <div class="sec-lbl">Prescriptions (${rx.length})</div>
+    ${rx.length?rx.map(r=>`<div class="rx-item"><div class="rx-hdr"><span class="rx-drug">${r.drug}</span><span class="rx-dose">${r.dose} · ${r.freq}</span></div><div class="rx-info">Route: ${r.route} · ${r.dur}${r.notes?'<br>'+r.notes:''}</div><div class="rx-by">💊 ${r.by} · ${r.date}</div></div>`).join(''):'<div style="font-size:13px;color:var(--g500);padding:6px 0">No prescriptions yet.</div>'}
+    <div class="sec-lbl">Lab Results (${labs.length})</div>
+    ${labs.length?labs.map(l=>`<div class="lab-item"><div class="lab-hdr"><span class="lab-name">${l.test}</span><span class="lab-res ${l.status}">${l.result}</span></div><div class="lab-ref">Ref: ${l.ref} · ${bh(l.status)}</div><div class="lab-by">🔬 ${l.by} · ${l.date}</div></div>`).join(''):'<div style="font-size:13px;color:var(--g500);padding:6px 0">No lab results yet.</div>'}
+    <div class="sec-lbl">Cloud Records</div>
+    ${p.records.map(r=>`<div class="rec-item"><div class="rec-l"><strong>${r.type}</strong><span>${r.detail} · ${r.date}</span></div><div class="rec-r">☁ Synced</div></div>`).join('')}
+    <div class="cloud-stamp">☁ <div><strong>Secured by CC HealthVault</strong> — Encrypted · Backed up to AWS + GCP · Updated just now</div></div>`;
+  om('m-patient');
+}
+function updStat(id,s,el){const p=patients.find(x=>x.id===id);if(!p)return;p.status=s;document.querySelectorAll('.s-opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');addAct('gold',`Status updated — <b>${p.name}</b> → ${s}`,'Just now');renderAll();toast(`Status → "${s}"`);}
+function addNote(id){const p=patients.find(x=>x.id===id);const inp=document.getElementById(`ni-${id}`);if(!inp.value.trim()){toast('Write a note first');return;}p.notes.push({by:CU.name,time:now(),txt:inp.value.trim()});inp.value='';document.getElementById(`nl-${id}`).innerHTML=p.notes.map(n=>`<div class="note-item"><div class="note-meta">📝 ${n.by} — ${n.time}</div><div class="note-txt">${n.txt}</div></div>`).join('');addAct('blue',`Note added — <b>${p.name}</b>`,'Just now');toast('Note saved ☁');}
+function discharge(id){const p=patients.find(x=>x.id===id);if(!p)return;p.status='discharged';addAct('green',`<b>${p.name}</b> discharged`,'Just now');renderAll();cm('m-patient');toast(`${p.name} discharged`);}
+
+function renderRx(){
+  const q=document.getElementById('rx-search').value.toLowerCase();
+  const rows=prescriptions.filter(r=>{const p=patients.find(x=>x.id===r.pid);return !q||(p&&p.name.toLowerCase().includes(q))||r.drug.toLowerCase().includes(q);});
+  document.getElementById('rx-tbody').innerHTML=rows.length?rows.map(r=>{const p=patients.find(x=>x.id===r.pid);return `<tr><td><div class="pname">${p?p.name:'?'}</div><div class="pid">${r.pid}</div></td><td><b>${r.drug}</b></td><td>${r.dose}</td><td>${r.freq}</td><td>${r.dur}</td><td>${r.by}</td><td>${r.date}</td><td><button class="bsm bd" onclick="delRx('${r.id}')">Delete</button></td></tr>`;}).join(''):'<tr><td colspan="8"><div class="empty"><div class="eico">💊</div><p>No prescriptions found.</p></div></td></tr>';
+}
+function saveRx(){
+  const pid=document.getElementById('rx-pat').value,drug=document.getElementById('rx-drug').value.trim(),dose=document.getElementById('rx-dose').value.trim();
+  if(!pid||!drug||!dose){toast('Fill in patient, drug & dosage');return;}
+  const p=patients.find(x=>x.id===pid);
+  const id='RX-'+(prescriptions.length+1).toString().padStart(3,'0');
+  prescriptions.push({id,pid,drug,dose,freq:document.getElementById('rx-freq').value,dur:document.getElementById('rx-dur').value||'—',route:document.getElementById('rx-route').value,notes:document.getElementById('rx-notes').value,by:CU.name,date:new Date().toLocaleDateString('en-GH',{day:'2-digit',month:'short',year:'numeric'})});
+  addAct('purple',`Prescription — <b>${drug}</b> for <b>${p?p.name:'patient'}</b>`,'Just now');
+  cm('m-rx');['rx-drug','rx-dose','rx-dur','rx-notes'].forEach(i=>document.getElementById(i).value='');
+  renderAll();renderRx();toast(`${drug} saved ☁`);
+}
+function delRx(id){if(!confirm('Delete?'))return;prescriptions=prescriptions.filter(r=>r.id!==id);renderRx();renderAll();toast('Deleted');}
+
+function renderLabs(){
+  const q=document.getElementById('lab-search').value.toLowerCase();
+  const sf=document.getElementById('lab-filter').value;
+  const rows=labResults.filter(l=>{const p=patients.find(x=>x.id===l.pid);return(!q||(p&&p.name.toLowerCase().includes(q))||l.test.toLowerCase().includes(q)||l.result.toLowerCase().includes(q))&&(!sf||l.status===sf);});
+  document.getElementById('lab-tbody').innerHTML=rows.length?rows.map(l=>{const p=patients.find(x=>x.id===l.pid);return `<tr><td><div class="pname">${p?p.name:'?'}</div><div class="pid">${l.pid}</div></td><td><b>${l.test}</b></td><td>${l.result}</td><td>${l.ref}</td><td>${bh(l.status)}</td><td>${l.by}</td><td>${l.date}</td><td><button class="bsm bd" onclick="delLab('${l.id}')">Delete</button></td></tr>`;}).join(''):'<tr><td colspan="8"><div class="empty"><div class="eico">🔬</div><p>No results found.</p></div></td></tr>';
+}
+function saveLab(){
+  const pid=document.getElementById('lab-pat').value,test=document.getElementById('lab-test').value.trim(),result=document.getElementById('lab-result').value.trim();
+  if(!pid||!test||!result){toast('Fill in patient, test & result');return;}
+  const p=patients.find(x=>x.id===pid);
+  const id='LAB-'+(labResults.length+1).toString().padStart(3,'0');
+  labResults.push({id,pid,test,result,ref:document.getElementById('lab-ref').value||'—',status:document.getElementById('lab-status').value,by:document.getElementById('lab-by').value||CU.name,date:new Date().toLocaleDateString('en-GH',{day:'2-digit',month:'short',year:'numeric'}),notes:document.getElementById('lab-notes').value});
+  addAct('pink',`Lab result — <b>${test}</b> for <b>${p?p.name:'patient'}</b>`,'Just now');
+  cm('m-lab');['lab-test','lab-result','lab-ref','lab-by','lab-notes'].forEach(i=>document.getElementById(i).value='');
+  renderAll();renderLabs();toast('Lab result saved ☁');
+}
+function delLab(id){if(!confirm('Delete?'))return;labResults=labResults.filter(l=>l.id!==id);renderLabs();renderAll();toast('Deleted');}
+
+function renderAppts(){
+  const q=document.getElementById('appt-search').value.toLowerCase();
+  const tl={routine:'Routine',followup:'Follow-up',urgent:'Urgent',procedure:'Procedure'};
+  const rows=appointments.filter(a=>{const p=patients.find(x=>x.id===a.pid);return !q||(p&&p.name.toLowerCase().includes(q))||a.doctor.toLowerCase().includes(q)||a.type.toLowerCase().includes(q);});
+  document.getElementById('appt-tbody').innerHTML=rows.length?rows.map(a=>{const p=patients.find(x=>x.id===a.pid);return `<tr><td><div class="pname">${p?p.name:'?'}</div><div class="pid">${a.pid}</div></td><td>${fmtD(a.date)} · ${a.time}</td><td>${bh(a.type)}</td><td>${a.doctor}</td><td>${bh(a.status)}</td><td><div class="tbl-act"><button class="bsm be" onclick="toggleAppt('${a.id}')">✓ Done</button><button class="bsm bd" onclick="delAppt('${a.id}')">Delete</button></div></td></tr>`;}).join(''):'<tr><td colspan="6"><div class="empty"><div class="eico">📅</div><p>No appointments found.</p></div></td></tr>';
+}
+function renderTodayAppts(){
+  const todays=appointments.filter(a=>a.date===TODAY).sort((a,b)=>a.time.localeCompare(b.time));
+  const el=document.getElementById('today-appts');
+  if(!todays.length){el.innerHTML='<div class="empty"><div class="eico">📭</div><p>No appointments today.</p></div>';return;}
+  el.innerHTML=todays.map(a=>{const p=patients.find(x=>x.id===a.pid);return `<div class="appt-li" onclick="toggleAppt('${a.id}')"><div class="appt-time-lbl">${a.time}</div><div class="appt-bar ${a.type}"></div><div class="appt-info"><strong>${p?p.name:'?'}</strong><span>${a.notes||a.type}</span></div><div>${bh(a.status)}</div></div>`;}).join('');
+}
+function renderCal(){
+  const d=new Date(),yr=d.getFullYear(),mo=d.getMonth();
+  const first=new Date(yr,mo,1).getDay(),dim=new Date(yr,mo+1,0).getDate();
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html=days.map(d=>`<div class="cal-hdr">${d}</div>`).join('');
+  for(let i=0;i<first;i++)html+=`<div></div>`;
+  for(let day=1;day<=dim;day++){
+    const ds=`${yr}-${String(mo+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const apts=appointments.filter(a=>a.date===ds);
+    const isT=day===d.getDate();
+    html+=`<div class="cal-day ${isT?'today':''} ${apts.length?'has-appt':''}" onclick="openApptModal('${ds}')"><div class="cal-day-num">${day}</div>${apts.slice(0,2).map(a=>`<div class="appt-chip ${a.type}">${patients.find(p=>p.id===a.pid)?.name.split(' ')[0]||'?'}</div>`).join('')}${apts.length>2?`<div style="font-size:8px;color:var(--g500)">+${apts.length-2}</div>`:''}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+}
+function openApptModal(date){popSel();document.getElementById('appt-date').value=date;document.getElementById('appt-doc').value=CU.name;om('m-appt');}
+function saveAppt(){
+  const pid=document.getElementById('appt-pat').value,date=document.getElementById('appt-date').value,time=document.getElementById('appt-time').value;
+  if(!pid||!date||!time){toast('Fill in patient, date & time');return;}
+  const p=patients.find(x=>x.id===pid);
+  const id='APT-'+(appointments.length+1).toString().padStart(3,'0');
+  appointments.push({id,pid,date,time,type:document.getElementById('appt-type').value,doctor:document.getElementById('appt-doc').value||CU.name,status:'pending',notes:document.getElementById('appt-notes').value});
+  addAct('gold',`Appointment — <b>${p?p.name:'patient'}</b> on ${fmtD(date)}`,'Just now');
+  cm('m-appt');document.getElementById('appt-notes').value='';
+  renderAll();renderAppts();renderCal();renderTodayAppts();toast('Appointment saved ☁');
+}
+function toggleAppt(id){const a=appointments.find(x=>x.id===id);if(!a)return;a.status=a.status==='pending'?'completed':'pending';renderAppts();renderTodayAppts();renderAll();toast(`Marked as ${a.status}`);}
+function delAppt(id){if(!confirm('Delete?'))return;appointments=appointments.filter(a=>a.id!==id);renderAppts();renderCal();renderTodayAppts();renderAll();toast('Deleted');}
+
+function renderCharts(){
+  const sc={stable:0,critical:0,review:0,admitted:0,discharged:0};patients.forEach(p=>sc[p.status]=(sc[p.status]||0)+1);
+  mk('chart-status','doughnut',['Stable','Critical','Under Review','Admitted','Discharged'],[sc.stable,sc.critical,sc.review,sc.admitted,sc.discharged],['#22C55E','#FF4D6D','#F5A623','#1060F0','#3D6080']);
+  const lc={normal:0,abnormal:0,processing:0};labResults.forEach(l=>lc[l.status]=(lc[l.status]||0)+1);
+  mk('chart-labs','pie',['Normal','Abnormal','Processing'],[lc.normal,lc.abnormal,lc.processing],['#22C55E','#FF4D6D','#1060F0']);
+  const at={routine:0,followup:0,urgent:0,procedure:0};appointments.forEach(a=>at[a.type]=(at[a.type]||0)+1);
+  mk('chart-appts','bar',['Routine','Follow-up','Urgent','Procedure'],[at.routine,at.followup,at.urgent,at.procedure],['#1060F0','#8B5CF6','#FF4D6D','#00C4A7']);
+  const conds={};patients.forEach(p=>{const c=p.condition.split(',')[0].trim();conds[c]=(conds[c]||0)+1;});
+  const sorted=Object.entries(conds).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  mk('chart-conds','bar',sorted.map(x=>x[0]),sorted.map(x=>x[1]),['#00C4A7','#1060F0','#F5A623','#8B5CF6','#FF4D6D'],true);
+}
+function mk(id,type,labels,data,colors,h=false){
+  const ctx=document.getElementById(id);if(!ctx)return;
+  if(CH[id]){try{CH[id].destroy();}catch(e){}}
+  CH[id]=new Chart(ctx,{type,data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,borderRadius:type==='bar'?5:0}]},
+    options:{responsive:true,maintainAspectRatio:true,indexAxis:h?'y':'x',
+      plugins:{legend:{display:type!=='bar',position:'bottom',labels:{font:{family:'Instrument Sans',size:11},color:'#8BADC8',boxWidth:12}}},
+      scales:type==='bar'?{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{font:{family:'Instrument Sans',size:11},color:'#8BADC8'}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{font:{family:'Instrument Sans',size:11},color:'#8BADC8'}}}:{}}});
+}
+
+function bh(s){const m={stable:'Stable',critical:'Critical',review:'Under Review',admitted:'Admitted',discharged:'Discharged',pending:'Pending',completed:'Completed',normal:'Normal',abnormal:'Abnormal',processing:'Processing',routine:'Routine',followup:'Follow-up',urgent:'Urgent',procedure:'Procedure'};return `<span class="badge ${s}">${m[s]||s}</span>`;}
+function fmtD(d){const dt=new Date(d+'T12:00:00');return dt.toLocaleDateString('en-GH',{day:'2-digit',month:'short',year:'numeric'});}
+function now(){return new Date().toLocaleString('en-GH',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function addAct(dot,txt,time){actLog.unshift({dot,txt,time:time||'Just now'});renderAct();}
+function om(id){document.getElementById(id).classList.add('open');}
+function cm(id){document.getElementById(id).classList.remove('open');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+['m-patient','m-add-pat','m-rx','m-lab','m-appt'].forEach(id=>{document.getElementById(id).addEventListener('click',function(e){if(e.target===this)cm(id);});});
+</script>
+</body>
+</html>

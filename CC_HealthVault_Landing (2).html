@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CC HealthVault — Cloud Health Records for Ghana</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#04101C;--navy2:#071828;--blue:#1060F0;--teal:#00C4A7;--teal2:#00E8C8;--gold:#F5A623;--red:#FF4D6D;--green:#22C55E;--white:#FFFFFF;--g100:#D6E4F0;--g300:#8BADC8;--g500:#3D6080;--g700:#152333;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Instrument Sans',sans-serif;background:var(--navy);color:var(--white);overflow-x:hidden;line-height:1.6;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--navy);}::-webkit-scrollbar-thumb{background:var(--teal);border-radius:3px;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:22px 7%;transition:all 0.4s;}
+nav.scrolled{background:rgba(4,16,28,0.96);backdrop-filter:blur(20px);padding:14px 7%;border-bottom:1px solid rgba(0,196,167,0.1);}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;}
+.logo-mark{width:38px;height:38px;background:linear-gradient(135deg,var(--teal),var(--blue));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 20px rgba(0,196,167,0.3);}
+.logo-text{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--white);}
+.logo-text span{color:var(--teal);}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none;}
+.nav-links a{color:var(--g300);font-size:14px;font-weight:500;text-decoration:none;transition:color 0.2s;}
+.nav-links a:hover{color:var(--white);}
+.btn-nav{padding:10px 24px;background:transparent;border:1.5px solid var(--teal);color:var(--teal) !important;border-radius:8px;font-weight:600 !important;transition:all 0.2s !important;}
+.btn-nav:hover{background:var(--teal);color:var(--navy) !important;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:140px 7% 100px;position:relative;overflow:hidden;text-align:center;}
+.hero-grid{position:absolute;inset:0;z-index:0;background-image:linear-gradient(rgba(0,196,167,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,196,167,0.03) 1px,transparent 1px);background-size:72px 72px;}
+.blob{position:absolute;border-radius:50%;filter:blur(100px);opacity:0.12;z-index:0;}
+.blob1{width:600px;height:600px;background:var(--teal);top:-200px;left:-200px;animation:drift 12s ease-in-out infinite;}
+.blob2{width:500px;height:500px;background:var(--blue);bottom:-100px;right:-150px;animation:drift 10s ease-in-out infinite reverse;}
+.blob3{width:280px;height:280px;background:var(--gold);top:40%;left:45%;opacity:0.06;animation:drift 8s ease-in-out infinite 2s;}
+@keyframes drift{0%,100%{transform:translate(0,0);}50%{transform:translate(30px,-40px);}}
+.hero-inner{position:relative;z-index:1;max-width:920px;margin:0 auto;}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;background:rgba(0,196,167,0.08);border:1px solid rgba(0,196,167,0.25);border-radius:100px;font-size:13px;font-weight:600;color:var(--teal);margin-bottom:36px;animation:up 0.7s ease both;}
+.pill-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(44px,7.5vw,88px);font-weight:800;line-height:1.02;letter-spacing:-3px;margin-bottom:28px;animation:up 0.7s ease 0.1s both;}
+.hero h1 .tl{color:var(--teal);}
+.hero h1 .dm{color:var(--g300);}
+.hero-desc{font-size:clamp(15px,2vw,19px);color:var(--g300);line-height:1.75;max-width:580px;margin:0 auto 48px;animation:up 0.7s ease 0.2s both;}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:up 0.7s ease 0.3s both;margin-bottom:80px;}
+.btn-main{padding:16px 36px;background:var(--teal);color:var(--navy);border:none;border-radius:10px;font-size:15px;font-weight:700;font-family:'Instrument Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:all 0.25s;}
+.btn-main:hover{background:var(--teal2);transform:translateY(-2px);box-shadow:0 0 0 6px rgba(0,196,167,0.12),0 16px 40px rgba(0,196,167,0.25);}
+.btn-ghost{padding:16px 36px;background:rgba(255,255,255,0.04);color:var(--white);border:1.5px solid rgba(255,255,255,0.12);border-radius:10px;font-size:15px;font-weight:600;font-family:'Instrument Sans',sans-serif;cursor:pointer;text-decoration:none;transition:all 0.25s;}
+.btn-ghost:hover{border-color:rgba(0,196,167,0.5);color:var(--teal);}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid rgba(255,255,255,0.07);border-radius:18px;overflow:hidden;background:rgba(255,255,255,0.025);backdrop-filter:blur(20px);animation:up 0.7s ease 0.4s both;}
+.metric{padding:28px 20px;text-align:center;border-right:1px solid rgba(255,255,255,0.07);transition:background 0.2s;}
+.metric:last-child{border-right:none;}
+.metric:hover{background:rgba(0,196,167,0.05);}
+.metric-val{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:var(--white);line-height:1;margin-bottom:6px;}
+.metric-val .t{color:var(--teal);}
+.metric-lbl{font-size:11px;color:var(--g300);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;}
+@keyframes up{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* SECTIONS */
+section{padding:110px 7%;}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:2.5px;margin-bottom:18px;}
+.sec-h{font-family:'Syne',sans-serif;font-size:clamp(30px,4vw,54px);font-weight:800;line-height:1.08;letter-spacing:-1.5px;margin-bottom:18px;}
+.sec-p{font-size:17px;color:var(--g300);line-height:1.75;max-width:540px;}
+
+/* PROBLEM */
+#problem{background:var(--navy2);}
+.prob-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:72px;}
+.prob-stat{padding:40px;background:linear-gradient(135deg,rgba(0,196,167,0.06),rgba(16,96,240,0.06));border:1px solid rgba(0,196,167,0.15);border-radius:20px;margin-bottom:28px;}
+.big-pct{font-family:'Syne',sans-serif;font-size:80px;font-weight:800;color:var(--teal);line-height:1;margin-bottom:12px;}
+.prob-stat p{font-size:15px;color:var(--g300);line-height:1.7;}
+.prob-stat p b{color:var(--white);}
+.prob-list{display:flex;flex-direction:column;gap:12px;}
+.prob-item{display:flex;gap:16px;align-items:flex-start;padding:20px 22px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.06);border-radius:14px;transition:all 0.25s;cursor:default;}
+.prob-item:hover{background:rgba(255,77,109,0.07);border-color:rgba(255,77,109,0.2);transform:translateX(6px);}
+.prob-ico{width:42px;height:42px;border-radius:11px;background:rgba(255,77,109,0.1);border:1px solid rgba(255,77,109,0.2);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.prob-item h4{font-size:14px;font-weight:700;margin-bottom:4px;}
+.prob-item p{font-size:13px;color:var(--g300);line-height:1.6;}
+
+/* FEATURES */
+#features{background:var(--navy);}
+.feat-head{text-align:center;margin-bottom:72px;}
+.feat-head .sec-p{margin:0 auto;}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.feat-card{padding:32px 28px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);border-radius:18px;transition:all 0.3s;position:relative;overflow:hidden;}
+.feat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--blue));transform:scaleX(0);transform-origin:left;transition:transform 0.35s;}
+.feat-card:hover{background:rgba(0,196,167,0.04);border-color:rgba(0,196,167,0.18);transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,0.3);}
+.feat-card:hover::after{transform:scaleX(1);}
+.feat-ico{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,rgba(0,196,167,0.12),rgba(16,96,240,0.12));border:1px solid rgba(0,196,167,0.15);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:22px;}
+.feat-card h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:11px;}
+.feat-card p{font-size:13.5px;color:var(--g300);line-height:1.75;}
+
+/* ARCHITECTURE */
+#architecture{background:var(--navy2);}
+.arch-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;margin-top:72px;}
+.arch-stack{display:flex;flex-direction:column;gap:5px;}
+.arch-row{display:flex;border-radius:12px;overflow:hidden;transition:transform 0.2s;}
+.arch-row:hover{transform:translateX(8px);}
+.arch-tag{padding:18px 20px;min-width:125px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--white);display:flex;align-items:center;}
+.arch-body{flex:1;padding:18px 20px;background:rgba(255,255,255,0.03);font-size:13px;color:var(--g300);line-height:1.55;}
+.arch-body b{color:var(--white);}
+.a-saas .arch-tag{background:#1060F0;}
+.a-paas .arch-tag{background:#00C4A7;color:var(--navy);}
+.a-iaas .arch-tag{background:#2D5070;}
+.a-sec .arch-tag{background:#B47D00;color:var(--navy);}
+.a-bak .arch-tag{background:#22C55E;color:var(--navy);}
+.arch-div{text-align:left;padding-left:14px;font-size:16px;color:var(--g500);}
+.arch-pts{display:flex;flex-direction:column;gap:24px;}
+.apt{display:flex;gap:18px;align-items:flex-start;}
+.apt-ico{width:44px;height:44px;border-radius:12px;background:rgba(0,196,167,0.08);border:1px solid rgba(0,196,167,0.18);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.apt h4{font-size:15px;font-weight:700;margin-bottom:5px;}
+.apt p{font-size:13px;color:var(--g300);line-height:1.65;}
+
+/* COST */
+#cost{background:var(--navy);}
+.cost-head{margin-bottom:56px;}
+.cost-wrap{border:1px solid rgba(255,255,255,0.08);border-radius:20px;overflow:hidden;}
+.ctbl{width:100%;border-collapse:collapse;}
+.ctbl thead tr{background:rgba(255,255,255,0.04);}
+.ctbl th{padding:20px 28px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--g300);}
+.ctbl th.thg{color:var(--teal);}
+.ctbl td{padding:17px 28px;font-size:14px;border-top:1px solid rgba(255,255,255,0.05);}
+.ctbl tr:hover td{background:rgba(255,255,255,0.02);}
+.ctbl td:first-child{font-weight:600;color:var(--white);}
+.td-b{color:#FF7B8A;}
+.td-g{color:var(--teal);font-weight:600;}
+.ctbl .alt td{background:rgba(255,255,255,0.015);}
+.ctbl .last td{background:rgba(0,196,167,0.05);border-top:1px solid rgba(0,196,167,0.1);}
+
+/* PRICING */
+#pricing{background:var(--navy2);}
+.price-head{text-align:center;margin-bottom:64px;}
+.price-head .sec-p{margin:0 auto;}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.price-card{padding:40px 32px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.08);border-radius:22px;position:relative;transition:all 0.3s;}
+.price-card:hover{transform:translateY(-8px);box-shadow:0 32px 80px rgba(0,0,0,0.4);}
+.price-card.pop{background:linear-gradient(160deg,rgba(0,196,167,0.08),rgba(16,96,240,0.08));border-color:rgba(0,196,167,0.25);}
+.pop-tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);padding:6px 22px;background:var(--teal);color:var(--navy);border-radius:100px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;white-space:nowrap;}
+.price-tier{font-size:11px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;}
+.price-card h3{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:6px;}
+.desc{font-size:13px;color:var(--g300);}
+.price-amt{font-family:'Syne',sans-serif;font-size:46px;font-weight:800;color:var(--white);line-height:1;margin:24px 0 4px;}
+.price-amt .per{font-size:15px;color:var(--g300);font-weight:400;font-family:'Instrument Sans',sans-serif;}
+.price-note{font-size:12px;color:var(--g300);margin-bottom:30px;}
+.price-feats{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:34px;}
+.price-feats li{display:flex;gap:10px;font-size:13.5px;color:var(--g300);align-items:flex-start;}
+.price-feats li .ck{color:var(--teal);font-weight:700;flex-shrink:0;}
+.price-feats li.off{color:rgba(255,255,255,0.18);}
+.price-feats li.off .ck{color:rgba(255,255,255,0.12);}
+.btn-price{width:100%;padding:14px;border-radius:11px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Instrument Sans',sans-serif;border:none;transition:all 0.25s;}
+.btn-price.out{background:transparent;border:1.5px solid rgba(255,255,255,0.14);color:var(--white);}
+.btn-price.out:hover{border-color:var(--teal);color:var(--teal);}
+.btn-price.fil{background:var(--teal);color:var(--navy);}
+.btn-price.fil:hover{background:var(--teal2);transform:translateY(-1px);}
+
+/* ABOUT */
+#about{background:var(--navy);}
+.about-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.about-r{padding:44px;background:linear-gradient(145deg,rgba(0,196,167,0.06),rgba(16,96,240,0.06));border:1px solid rgba(0,196,167,0.12);border-radius:24px;}
+.founder-strip{display:flex;align-items:center;gap:18px;padding:22px 24px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;margin-bottom:28px;}
+.founder-av{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--navy);flex-shrink:0;box-shadow:0 0 0 3px rgba(0,196,167,0.2);}
+.founder-info h4{font-size:17px;font-weight:700;margin-bottom:3px;}
+.founder-info p{font-size:13px;color:var(--teal);font-weight:600;}
+.founder-info small{font-size:12px;color:var(--g300);display:block;margin-top:2px;}
+.about-r h3{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:16px;}
+.about-r p{font-size:14px;color:var(--g300);line-height:1.8;margin-bottom:18px;}
+.badges{display:flex;flex-wrap:wrap;gap:8px;}
+.badge{padding:6px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:100px;font-size:12px;font-weight:600;color:var(--g300);}
+
+/* CTA */
+#cta{background:var(--navy2);text-align:center;padding:130px 7%;position:relative;overflow:hidden;}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(0,196,167,0.07) 0%,transparent 70%);pointer-events:none;}
+.cta-inner{position:relative;z-index:1;max-width:660px;margin:0 auto;}
+.cta-inner h2{font-family:'Syne',sans-serif;font-size:clamp(36px,5.5vw,66px);font-weight:800;letter-spacing:-2px;line-height:1.05;margin-bottom:22px;}
+.cta-inner h2 span{color:var(--teal);}
+.cta-inner p{font-size:17px;color:var(--g300);margin-bottom:44px;line-height:1.7;}
+.cta-form{display:flex;gap:12px;max-width:480px;margin:0 auto 14px;}
+.cta-form input{flex:1;padding:15px 20px;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:11px;color:var(--white);font-size:14px;font-family:'Instrument Sans',sans-serif;transition:border-color 0.2s;}
+.cta-form input:focus{outline:none;border-color:var(--teal);}
+.cta-form input::placeholder{color:var(--g300);}
+.cta-note{font-size:12px;color:var(--g300);}
+.succ{display:none;margin-top:18px;padding:14px 22px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:12px;font-size:14px;color:var(--green);}
+
+/* FOOTER */
+footer{background:var(--navy);border-top:1px solid rgba(255,255,255,0.06);padding:56px 7% 36px;}
+.foot-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:52px;}
+.foot-brand p{font-size:13px;color:var(--g300);line-height:1.75;max-width:240px;margin-top:14px;}
+.foot-col h5{font-size:11px;font-weight:700;color:var(--white);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px;}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.foot-col a{font-size:13px;color:var(--g300);text-decoration:none;transition:color 0.2s;}
+.foot-col a:hover{color:var(--teal);}
+.foot-bot{border-top:1px solid rgba(255,255,255,0.06);padding-top:28px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--g300);flex-wrap:wrap;gap:12px;}
+.foot-gh{display:flex;align-items:center;gap:8px;color:var(--teal);font-weight:600;text-decoration:none;}
+.foot-gh:hover{opacity:0.8;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(28px);transition:opacity 0.65s ease,transform 0.65s ease;}
+.rv.in{opacity:1;transform:translateY(0);}
+.rv.d1{transition-delay:0.1s;}.rv.d2{transition-delay:0.2s;}.rv.d3{transition-delay:0.3s;}.rv.d4{transition-delay:0.4s;}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="logo">
+    <div class="logo-mark">🏥</div>
+    <div class="logo-text">CC <span>HealthVault</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#architecture">Cloud</a></li>
+    <li><a href="#cost">Cost</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#cta" class="btn-nav">Get Access</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="blob blob1"></div><div class="blob blob2"></div><div class="blob blob3"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <div class="hero-pill"><div class="pill-dot"></div>Built for Ghana's hospitals · Powered by AWS &amp; Google Cloud</div>
+    <h1>Health Records That<br/><span class="tl">Never Go Down.</span><br/><span class="dm">Never Get Lost.</span></h1>
+    <p class="hero-desc">CC HealthVault is Ghana's first cloud-native health records platform — replacing fragile hospital systems with infrastructure that is always on, always secure, and accessible from anywhere.</p>
+    <div class="hero-btns">
+      <a href="#cta" class="btn-main">🚀 Request Early Access</a>
+      <a href="#features" class="btn-ghost">See the Platform →</a>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-val">99<span class="t">.9%</span></div><div class="metric-lbl">Uptime SLA</div></div>
+      <div class="metric"><div class="metric-val"><span class="t">3</span>+</div><div class="metric-lbl">Cloud Regions</div></div>
+      <div class="metric"><div class="metric-val"><span class="t">5</span> min</div><div class="metric-lbl">Recovery Time</div></div>
+      <div class="metric"><div class="metric-val">GHS <span class="t">0</span></div><div class="metric-lbl">Hardware Needed</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="prob-wrap">
+    <div class="rv">
+      <div class="tag">The Problem</div>
+      <h2 class="sec-h">Ghana's hospitals are running on systems built to fail.</h2>
+      <p class="sec-p" style="margin-bottom:32px;">Over 3,000 health facilities across Ghana rely on paper records or disconnected on-premises computers. One power outage, one hard drive failure — and years of patient data is gone forever.</p>
+      <div class="prob-stat rv d1">
+        <div class="big-pct">&lt;5%</div>
+        <p>of Ghana's 3,000+ health facilities operate a <b>reliable digital records system.</b> The other 95% are one server crash away from losing everything — with no backup and no recovery plan.</p>
+      </div>
+    </div>
+    <div class="prob-list">
+      <div class="prob-item rv d1"><div class="prob-ico">💥</div><div><h4>Single Points of Failure</h4><p>One server crash wipes out years of patient records permanently. No backup. No recovery.</p></div></div>
+      <div class="prob-item rv d2"><div class="prob-ico">🏥</div><div><h4>No Cross-Hospital Access</h4><p>A patient at Korle Bu has no record at KATH. Doctors make life-or-death decisions blind.</p></div></div>
+      <div class="prob-item rv d3"><div class="prob-ico">📄</div><div><h4>Paper-Based Chaos</h4><p>Manual records are lost, damaged, or unreadable — especially dangerous in emergencies.</p></div></div>
+      <div class="prob-item rv d4"><div class="prob-ico">📈</div><div><h4>Zero Scalability</h4><p>Legacy systems crash under load during outbreaks — exactly when they're needed most.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="feat-head rv">
+    <div class="tag">The Solution</div>
+    <h2 class="sec-h">Everything your hospital needs.<br/>Delivered from the cloud.</h2>
+    <p class="sec-p">HealthVault replaces fragile systems with one secure, always-on platform — accessible from any browser, on any device.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card rv d1"><div class="feat-ico">📋</div><h3>Patient Records</h3><p>Complete digital health history per patient — accessible from any hospital in the network in seconds. Cloud-synced and always current.</p></div>
+    <div class="feat-card rv d2"><div class="feat-ico">💊</div><h3>Prescriptions</h3><p>Doctors write and manage prescriptions digitally. Full drug history prevents dangerous interactions. Every prescription permanently archived.</p></div>
+    <div class="feat-card rv d3"><div class="feat-ico">🔬</div><h3>Lab Results</h3><p>Test results uploaded to the cloud and instantly linked to the patient's permanent record. No more lost result slips.</p></div>
+    <div class="feat-card rv d1"><div class="feat-ico">📅</div><h3>Appointments</h3><p>Real-time staff scheduling with an interactive calendar. No double-bookings, no missed visits, full appointment history per patient.</p></div>
+    <div class="feat-card rv d2"><div class="feat-ico">📊</div><h3>Live Analytics</h3><p>Real-time dashboards tracking patient statuses, ward occupancy, critical cases, and lab trends — updated live as data changes.</p></div>
+    <div class="feat-card rv d3"><div class="feat-ico">🔒</div><h3>Security & Access</h3><p>AES-256 encryption, TLS 1.3 in transit, and role-based access control. Doctor, nurse, and admin roles with separate permissions.</p></div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="arch-wrap">
+    <div class="rv">
+      <div class="tag">Cloud Architecture</div>
+      <h2 class="sec-h">Built on the world's most reliable infrastructure.</h2>
+      <p class="sec-p" style="margin-bottom:44px;">A three-layer IaaS → PaaS → SaaS model with dual-cloud redundancy across AWS and Google Cloud Platform.</p>
+      <div class="arch-pts">
+        <div class="apt rv d1"><div class="apt-ico">🔄</div><div><h4>Paradigm Shift</h4><p>From owning fragile hardware → consuming reliable cloud as a utility. No IT teams. No server rooms. No downtime.</p></div></div>
+        <div class="apt rv d2"><div class="apt-ico">⚡</div><div><h4>Disaster Recovery</h4><p>RPO: 15 minutes · RTO: 5 minutes. Even if an entire data centre fails, HealthVault stays online and records stay safe.</p></div></div>
+        <div class="apt rv d3"><div class="apt-ico">📈</div><div><h4>Elastic Scaling</h4><p>During outbreaks or emergencies, the system scales automatically to handle thousands of simultaneous users.</p></div></div>
+      </div>
+    </div>
+    <div class="arch-stack rv d2">
+      <div class="arch-row a-saas"><div class="arch-tag">SaaS</div><div class="arch-body"><b>HealthVault Portal</b> — Browser-based. No software to install. Works on any device, anywhere.</div></div>
+      <div class="arch-div">↕</div>
+      <div class="arch-row a-paas"><div class="arch-tag">PaaS</div><div class="arch-body"><b>AWS RDS + Cloud SQL</b> — Managed database with Multi-AZ automatic failover. Zero data loss.</div></div>
+      <div class="arch-div">↕</div>
+      <div class="arch-row a-iaas"><div class="arch-tag">IaaS</div><div class="arch-body"><b>AWS EC2 + S3</b> — Virtual servers and object storage. Auto-scaling handles any load spike.</div></div>
+      <div class="arch-div">↕</div>
+      <div class="arch-row a-sec"><div class="arch-tag">Security</div><div class="arch-body"><b>AES-256 + TLS 1.3</b> — End-to-end encryption and role-based access control for all staff.</div></div>
+      <div class="arch-div">↕</div>
+      <div class="arch-row a-bak"><div class="arch-tag">Backup</div><div class="arch-body"><b>AWS + GCP · 3 Regions</b> — Data replicated globally. Always safe, always available.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COST -->
+<section id="cost">
+  <div class="cost-head rv">
+    <div class="tag">Cost Comparison</div>
+    <h2 class="sec-h">The numbers speak for themselves.</h2>
+    <p class="sec-p">Traditional hospital IT costs millions every year. CC HealthVault eliminates all of it.</p>
+  </div>
+  <div class="cost-wrap rv d1">
+    <table class="ctbl">
+      <thead><tr><th style="width:32%">Category</th><th>Legacy On-Premises</th><th class="thg">CC HealthVault</th></tr></thead>
+      <tbody>
+        <tr><td>Initial Setup Cost</td><td class="td-b">GHS 80,000 – 200,000+</td><td class="td-g">GHS 0 — subscription only</td></tr>
+        <tr class="alt"><td>Annual IT Maintenance</td><td class="td-b">GHS 30,000 – 60,000</td><td class="td-g">Included in all plans</td></tr>
+        <tr><td>Data Backup</td><td class="td-b">Manual &amp; unreliable</td><td class="td-g">Automatic every 15 minutes</td></tr>
+        <tr class="alt"><td>Disaster Recovery</td><td class="td-b">Days to weeks — if data survives</td><td class="td-g">5 minutes guaranteed</td></tr>
+        <tr><td>Scalability</td><td class="td-b">Cannot scale — crashes under load</td><td class="td-g">Auto-scales in seconds</td></tr>
+        <tr class="alt"><td>Cross-Hospital Access</td><td class="td-b">Impossible — siloed systems</td><td class="td-g">Real-time, any authorised facility</td></tr>
+        <tr><td>Uptime Guarantee</td><td class="td-b">None</td><td class="td-g">99.9% SLA — guaranteed</td></tr>
+        <tr class="last"><td>Total Annual Cost</td><td class="td-b">GHS 90,000 – 260,000+</td><td class="td-g">From GHS 18,000 / year</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="price-head rv">
+    <div class="tag">Pricing</div>
+    <h2 class="sec-h">Transparent plans. No surprises.</h2>
+    <p class="sec-p">No hardware. No hidden fees. Cancel anytime. Every plan includes 24/7 cloud monitoring.</p>
+  </div>
+  <div class="price-grid">
+    <div class="price-card rv d1">
+      <div class="price-tier">Starter</div>
+      <h3>Clinic Plan</h3><p class="desc">For small clinics &amp; health centres</p>
+      <div class="price-amt">GHS 1,500 <span class="per">/ mo</span></div>
+      <p class="price-note">Billed annually · GHS 18,000/yr</p>
+      <ul class="price-feats">
+        <li><span class="ck">✓</span> Up to 500 active patients</li>
+        <li><span class="ck">✓</span> Patient records &amp; prescriptions</li>
+        <li><span class="ck">✓</span> Lab results tracking</li>
+        <li><span class="ck">✓</span> 5 staff accounts</li>
+        <li><span class="ck">✓</span> Daily automatic backups</li>
+        <li class="off"><span class="ck">✕</span> Analytics dashboard</li>
+        <li class="off"><span class="ck">✕</span> Cross-hospital access</li>
+      </ul>
+      <button class="btn-price out">Get Started</button>
+    </div>
+    <div class="price-card pop rv d2">
+      <div class="pop-tag">Most Popular</div>
+      <div class="price-tier">Professional</div>
+      <h3>Hospital Plan</h3><p class="desc">For district &amp; regional hospitals</p>
+      <div class="price-amt">GHS 4,200 <span class="per">/ mo</span></div>
+      <p class="price-note">Billed annually · GHS 50,400/yr</p>
+      <ul class="price-feats">
+        <li><span class="ck">✓</span> Unlimited active patients</li>
+        <li><span class="ck">✓</span> Full records, prescriptions &amp; labs</li>
+        <li><span class="ck">✓</span> Appointment scheduling</li>
+        <li><span class="ck">✓</span> 25 staff accounts</li>
+        <li><span class="ck">✓</span> Backups every 15 minutes</li>
+        <li><span class="ck">✓</span> Full analytics dashboard</li>
+        <li class="off"><span class="ck">✕</span> Cross-hospital network</li>
+      </ul>
+      <button class="btn-price fil">Get Started</button>
+    </div>
+    <div class="price-card rv d3">
+      <div class="price-tier">Enterprise</div>
+      <h3>Network Plan</h3><p class="desc">For teaching hospitals &amp; networks</p>
+      <div class="price-amt" style="font-size:34px">Custom</div>
+      <p class="price-note">Tailored quote for your facility</p>
+      <ul class="price-feats">
+        <li><span class="ck">✓</span> Multi-facility network</li>
+        <li><span class="ck">✓</span> Cross-hospital record sharing</li>
+        <li><span class="ck">✓</span> Unlimited staff accounts</li>
+        <li><span class="ck">✓</span> Dedicated cloud region</li>
+        <li><span class="ck">✓</span> Custom SLA &amp; priority support</li>
+        <li><span class="ck">✓</span> NHIS integration</li>
+        <li><span class="ck">✓</span> Full API access</li>
+      </ul>
+      <button class="btn-price out">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-wrap">
+    <div class="rv">
+      <div class="tag">About the Founder</div>
+      <h2 class="sec-h">One founder. One mission. One platform.</h2>
+      <p class="sec-p" style="margin-bottom:28px;">CC HealthVault was built by Christabel — a cloud computing student who identified a critical gap in Ghana's healthcare infrastructure and decided to build the solution herself.</p>
+      <p class="sec-p">The platform is designed to prove that with the right cloud architecture, no Ghanaian hospital needs to lose patient data ever again. Not one.</p>
+    </div>
+    <div class="about-r rv d2">
+      <div class="founder-strip">
+        <div class="founder-av">C</div>
+        <div class="founder-info">
+          <h4>Christabel</h4>
+          <p>Founder &amp; Developer</p>
+          <small>CC Cloud Solutions · Ghana 🇬🇭</small>
+        </div>
+      </div>
+      <h3>The Mission</h3>
+      <p>No patient in Ghana should receive worse care because their records were lost, inaccessible, or never digitised. CC HealthVault makes that a technical impossibility — not just a promise.</p>
+      <p>Cloud computing is the most powerful tool available to transform African healthcare. This platform proves it is affordable, scalable, and ready today.</p>
+      <div class="badges">
+        <span class="badge">☁️ AWS</span>
+        <span class="badge">🌐 Google Cloud</span>
+        <span class="badge">🔒 AES-256</span>
+        <span class="badge">⚡ Multi-AZ</span>
+        <span class="badge">🇬🇭 Ghana-First</span>
+        <span class="badge">📊 Real-Time</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-glow"></div>
+  <div class="cta-inner rv">
+    <h2>Ready to bring your hospital<br/><span>into the cloud?</span></h2>
+    <p>Join the waitlist. Be among the first hospitals in Ghana to experience zero-downtime health records.</p>
+    <div class="cta-form">
+      <input type="email" id="em" placeholder="Enter your hospital email address…"/>
+      <button class="btn-main" onclick="sub()">Get Access →</button>
+    </div>
+    <p class="cta-note">No credit card required. Free 30-day trial for all new facilities.</p>
+    <div class="succ" id="sc">🎉 You're on the list! We'll reach out within 24 hours with next steps.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-top">
+    <div class="foot-brand">
+      <a href="#" class="logo"><div class="logo-mark">🏥</div><div class="logo-text">CC <span>HealthVault</span></div></a>
+      <p>Ghana's first cloud-native health records platform. Built by Christabel.</p>
+    </div>
+    <div class="foot-col"><h5>Product</h5><ul><li><a href="#features">Features</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#cost">Cost Comparison</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
+    <div class="foot-col"><h5>Company</h5><ul><li><a href="#about">About</a></li><li><a href="#problem">The Problem</a></li><li><a href="#cta">Contact</a></li></ul></div>
+    <div class="foot-col"><h5>Cloud Stack</h5><ul><li><a href="#">AWS Infrastructure</a></li><li><a href="#">Google Cloud Backup</a></li><li><a href="#">Security &amp; Compliance</a></li><li><a href="#">NHIS Integration</a></li></ul></div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2026 CC Cloud Solutions · Christabel · All rights reserved.</span>
+    <a href="https://github.com" class="foot-gh">⭐ View on GitHub</a>
+    <span>🇬🇭 Proudly built in Ghana</span>
+  </div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('scrolled',window.scrollY>50);});
+const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');});},{threshold:0.12});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+function sub(){const em=document.getElementById('em');if(!em.value.trim()||!em.value.includes('@')){em.style.borderColor='#FF4D6D';setTimeout(()=>em.style.borderColor='',2000);return;}em.value='';document.getElementById('sc').style.display='block';}
+</script>
+</body>
+</html>
